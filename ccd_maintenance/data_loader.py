@@ -121,7 +121,13 @@ class DataLoader:
                     if table is None:
                         continue
 
-                    conn.execute(table.insert(prefixes=["IGNORE"]), data)
+                    stmt = (
+                        table.insert()
+                        .prefix_with("IGNORE", dialect="mysql")
+                        .prefix_with("IGNORE", dialect="mariadb")
+                        .prefix_with("OR IGNORE", dialect="sqlite")
+                    )
+                    conn.execute(stmt, data)
 
     def _report_failed(self, batch):
         ccids = []
